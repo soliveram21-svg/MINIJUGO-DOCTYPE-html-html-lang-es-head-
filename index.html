@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torre de Hanói — Premium Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== CSS RESET & VARIABLES ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base: #09090b;
+    --bg-surface: #111113;
+    --bg-elevated: #18181b;
+    --bg-card: #1c1c1f;
+    --bg-input: #27272a;
+    --border: rgba(255,255,255,0.07);
+    --border-strong: rgba(255,255,255,0.14);
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #52525b;
+    --accent: #6366f1;
+    --accent-glow: rgba(99,102,241,0.3);
+    --accent-hover: #818cf8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245,158,11,0.2);
+    --green: #10b981;
+    --green-soft: rgba(16,185,129,0.15);
+    --red: #ef4444;
+    --red-soft: rgba(239,68,68,0.15);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59,130,246,0.15);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --spring: 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .light-mode {
+    --bg-base: #f4f4f5;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f9f9fb;
+    --bg-card: #ffffff;
+    --bg-input: #f4f4f5;
+    --border: rgba(0,0,0,0.06);
+    --border-strong: rgba(0,0,0,0.12);
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-muted: #a1a1aa;
+    --accent: #4f46e5;
+    --accent-glow: rgba(79,70,229,0.2);
+    --accent-hover: #6366f1;
+    --gold: #d97706;
+    --gold-soft: rgba(217,119,6,0.12);
+    --green: #059669;
+    --red: #dc2626;
+    --blue: #2563eb;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ===== LAYOUT ===== */
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(9,9,11,0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.3s;
+  }
+  .light-mode .header { background: rgba(255,255,255,0.85); }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+
+  .btn-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all var(--transition);
+  }
+  .btn-icon:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--bg-card); }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    flex: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 2rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* ===== GAME PANEL ===== */
+  .game-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /* ===== CONTROL BAR ===== */
+  .control-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .disk-selector {
+    display: flex;
+    gap: 4px;
+  }
+  .disk-btn {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .disk-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .disk-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .sep { width: 1px; height: 24px; background: var(--border); margin: 0 4px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 600;
+  }
+  .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: white; box-shadow: 0 0 20px var(--accent-glow); }
+
+  .btn-ghost { background: transparent; border-color: transparent; }
+  .btn-ghost:hover { background: var(--bg-input); border-color: var(--border); color: var(--text-primary); }
+
+  .btn-danger { background: var(--red-soft); border-color: transparent; color: var(--red); }
+  .btn-danger:hover { background: var(--red); color: white; }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .stat-card.highlight::before { opacity: 1; }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  .stat-value.good { color: var(--green); }
+  .stat-value.bad { color: var(--red); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ===== GAME BOARD ===== */
+  .game-board-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    min-height: 320px;
+  }
+
+  /* Subtle grid pattern */
+  .game-board-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .towers-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tower-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: all var(--transition);
+    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    border: 2px solid transparent;
+    min-height: 240px;
+  }
+  .tower-slot:hover { background: rgba(99,102,241,0.04); border-color: rgba(99,102,241,0.15); }
+  .tower-slot.selected { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.4); }
+  .tower-slot.valid-target {
+    background: rgba(16,185,129,0.05);
+    border-color: rgba(16,185,129,0.35);
+    animation: pulse-border 1.2s ease-in-out infinite;
+  }
+  .tower-slot.invalid-target {
+    background: rgba(239,68,68,0.04);
+    border-color: rgba(239,68,68,0.25);
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: rgba(16,185,129,0.35); box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    50% { border-color: rgba(16,185,129,0.6); box-shadow: 0 0 0 4px rgba(16,185,129,0.08); }
+  }
+
+  .tower-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    transition: color var(--transition);
+  }
+  .tower-slot.selected .tower-label { color: var(--accent); }
+  .tower-slot.valid-target .tower-label { color: var(--green); }
+
+  .tower-disks {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    position: relative;
+    padding-bottom: 12px;
+  }
+
+  /* Pole */
+  .tower-pole {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: calc(100% - 12px);
+    background: linear-gradient(to right, var(--bg-elevated), var(--border-strong), var(--bg-elevated));
+    border-radius: 3px;
+    z-index: 0;
+  }
+
+  /* Base */
+  .tower-base {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 12px;
+    background: linear-gradient(to right, transparent, var(--border-strong) 20%, var(--border-strong) 80%, transparent);
+    border-radius: 6px;
+  }
+
+  /* ===== DISK ===== */
+  .disk {
+    position: relative;
+    z-index: 1;
+    height: 28px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    cursor: grab;
+    transition: transform var(--spring), box-shadow var(--transition), filter var(--transition);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.03em;
+    user-select: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .disk:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2); }
+  .disk.top-disk { animation: disk-land 0.35s var(--spring); }
+  .disk.selected-disk {
+    transform: translateY(-6px) scale(1.03);
+    filter: brightness(1.15);
+    box-shadow: 0 8px 24px rgba(99,102,241,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+    cursor: grabbing;
+  }
+  .disk.just-moved { animation: disk-land 0.4s var(--spring); }
+
+  @keyframes disk-land {
+    0% { transform: translateY(-30px) scale(1.05); opacity: 0.6; }
+    60% { transform: translateY(2px) scale(0.99); }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  /* Disk colors — gradient spectrum */
+  .disk-1 { background: linear-gradient(90deg, #8b5cf6, #6366f1); }
+  .disk-2 { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+  .disk-3 { background: linear-gradient(90deg, #10b981, #059669); }
+  .disk-4 { background: linear-gradient(90deg, #f59e0b, #f97316); }
+  .disk-5 { background: linear-gradient(90deg, #ef4444, #ec4899); }
+  .disk-6 { background: linear-gradient(90deg, #ec4899, #a855f7); }
+  .disk-7 { background: linear-gradient(90deg, #14b8a6, #06b6d4); }
+  .disk-8 { background: linear-gradient(90deg, #f97316, #ef4444); }
+
+  /* ===== SIDE PANEL ===== */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: sticky;
+    top: 80px;
+  }
+
+  .panel-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .panel-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  .panel-body { padding: 1rem 1.25rem; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap {
+    margin-bottom: 0.75rem;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), #8b5cf6);
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  /* ===== STARS ===== */
+  .stars-display {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin: 0.75rem 0;
+  }
+  .star {
+    font-size: 22px;
+    transition: all 0.3s var(--spring);
+  }
+  .star.earned { filter: drop-shadow(0 0 6px rgba(245,158,11,0.7)); }
+  .star.empty { opacity: 0.2; filter: grayscale(1); }
+
+  /* ===== LEADERBOARD ===== */
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 20px;
+    text-align: center;
+  }
+  .lb-rank.top { color: var(--gold); }
+  .lb-name { flex: 1; color: var(--text-secondary); }
+  .lb-score {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+  .lb-you { background: var(--accent-glow); border-radius: var(--radius-sm); padding: 0 4px; }
+
+  /* ===== TUTORIAL PANEL ===== */
+  .tutorial-step {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+  .step-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding-top: 2px;
+  }
+  .step-text strong { color: var(--text-primary); }
+
+  /* ===== AUTO-SOLVE ===== */
+  .auto-solve-btn {
+    width: 100%;
+    justify-content: center;
+    height: 38px;
+    font-size: 13px;
+  }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 320px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: toast-in 0.3s var(--spring) forwards;
+    border: 1px solid transparent;
+  }
+  .toast.success { background: var(--green-soft); border-color: rgba(16,185,129,0.3); color: var(--green); }
+  .toast.error { background: var(--red-soft); border-color: rgba(239,68,68,0.3); color: var(--red); }
+  .toast.info { background: var(--blue-soft); border-color: rgba(59,130,246,0.3); color: var(--blue); }
+  .toast.out { animation: toast-out 0.3s ease forwards; }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toast-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(8px) scale(0.95); }
+  }
+
+  /* ===== WIN OVERLAY ===== */
+  .win-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9,9,11,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: overlay-in 0.4s ease forwards;
+  }
+  @keyframes overlay-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .win-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    animation: card-in 0.5s var(--spring) forwards;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px var(--border);
+  }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(30px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .win-emoji { font-size: 56px; margin-bottom: 1rem; display: block; animation: bounce-in 0.6s var(--spring) 0.2s both; }
+  @keyframes bounce-in {
+    from { transform: scale(0) rotate(-15deg); }
+    to { transform: scale(1) rotate(0deg); }
+  }
+  .win-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.03em;
+  }
+  .win-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.5; }
+  .win-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .win-stat {
+    background: var(--bg-elevated);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+  }
+  .win-stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .win-stat-value { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+  .win-actions { display: flex; gap: 10px; }
+  .win-actions .btn { flex: 1; justify-content: center; height: 42px; font-size: 14px; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    top: -10px;
+    border-radius: 2px;
+    animation: confetti-fall linear forwards;
+    z-index: 600;
+  }
+  @keyframes confetti-fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== LANG TOGGLE ===== */
+  .lang-btn { font-size: 12px; font-weight: 600; padding: 0 10px; }
+
+  /* ===== MOVE HISTORY ===== */
+  .move-history {
+    max-height: 150px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .move-item {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 3px 0;
+    align-items: center;
+  }
+  .move-num { color: var(--text-muted); width: 20px; font-family: var(--font-display); }
+  .move-arrow { color: var(--accent); }
+  .move-history::-webkit-scrollbar { width: 4px; }
+  .move-history::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+  /* ===== EFFICIENCY METER ===== */
+  .efficiency-bar {
+    height: 8px;
+    background: var(--bg-input);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .efficiency-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease, background 0.3s;
+  }
+
+  /* ===== KEYBOARD HINT ===== */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: monospace;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .main {
+      grid-template-columns: 1fr;
+      padding: 1rem;
+    }
+    .side-panel { position: static; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .control-bar { gap: 8px; }
+    .disk-selector { flex-wrap: wrap; }
+    .towers-container { gap: 0.5rem; }
+    .disk { height: 24px; margin-bottom: 3px; font-size: 10px; }
+    .tower-slot { min-height: 200px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .stat-value { font-size: 1.2rem; }
+  }
+
+  /* ===== AUTO-SOLVE HIGHLIGHT ===== */
+  .auto-highlight { animation: auto-flash 0.6s ease; }
+  @keyframes auto-flash {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.4) saturate(1.3); box-shadow: 0 0 24px var(--accent-glow); }
+  }
+
+  /* ===== SCROLL BAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">🗼</div>
+      <span id="logo-text">Torre de Hanói</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon lang-btn" id="lang-btn" title="Switch language" onclick="toggleLang()">EN</button>
+      <button class="btn-icon" id="theme-btn" title="Toggle theme" onclick="toggleTheme()">🌙</button>
+      <button class="btn-icon" id="sound-btn" title="Toggle sound" onclick="toggleSound()">🔊</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- LEFT: GAME PANEL -->
+    <div class="game-panel">
+
+      <!-- CONTROL BAR -->
+      <div class="control-bar">
+        <div class="control-group">
+          <span class="control-label" id="lbl-disks">Discos</span>
+          <div class="disk-selector" id="disk-selector"></div>
+        </div>
+        <div class="sep"></div>
+        <button class="btn" onclick="resetGame()" id="btn-restart">↺ <span id="lbl-restart">Reiniciar</span></button>
+        <button class="btn" onclick="undoMove()" id="btn-undo">⬅ <span id="lbl-undo">Deshacer</span></button>
+        <button class="btn btn-accent auto-solve-btn" onclick="toggleAutoSolve()" id="btn-auto">▶ <span id="lbl-auto">Auto resolver</span></button>
+      </div>
+
+      <!-- STATS ROW -->
+      <div class="stats-row">
+        <div class="stat-card" id="stat-moves">
+          <div class="stat-label" id="lbl-moves">Movimientos</div>
+          <div class="stat-value" id="val-moves">0</div>
+          <div class="stat-sub" id="sub-moves">mín: —</div>
+        </div>
+        <div class="stat-card" id="stat-time">
+          <div class="stat-label" id="lbl-time">Tiempo</div>
+          <div class="stat-value" id="val-time">0:00</div>
+          <div class="stat-sub" id="sub-time">cronómetro</div>
+        </div>
+        <div class="stat-card" id="stat-eff">
+          <div class="stat-label" id="lbl-eff">Eficiencia</div>
+          <div class="stat-value good" id="val-eff">100%</div>
+          <div class="efficiency-bar"><div class="efficiency-fill" id="eff-fill" style="width:100%;background:var(--green)"></div></div>
+        </div>
+        <div class="stat-card highlight" id="stat-score">
+          <div class="stat-label" id="lbl-score">Puntuación</div>
+          <div class="stat-value gold" id="val-score">0</div>
+          <div class="stat-sub" id="sub-score">récord: —</div>
+        </div>
+      </div>
+
+      <!-- GAME BOARD -->
+      <div class="game-board-wrap">
+        <div class="towers-container" id="towers-container">
+          <!-- Towers rendered by JS -->
+        </div>
+
+        <!-- Keyboard hint -->
+        <div style="text-align:center; margin-top:1rem; font-size:11px; color:var(--text-muted);">
+          <span id="hint-click">Clic para seleccionar torre · </span>
+          <kbd class="kbd">1</kbd> <kbd class="kbd">2</kbd> <kbd class="kbd">3</kbd>
+          <span id="hint-key"> para mover con teclado</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: SIDE PANEL -->
+    <div class="side-panel">
+
+      <!-- PROGRESS -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span class="panel-title" id="lbl-progress">Progreso</span>
+          <span class="panel-badge" id="stars-count">⭐ 0</span>
+        </div>
+        <div class="panel-body">
+          <div class="stars-display" id="stars-display">
+            <span class="star empty">⭐</span>
+            <span class="star empty">⭐</span>
+            <span class="star empty">⭐</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-labels">
+              <span id="lbl-disk-progress">Disco 0 / 0</span>
+              <span id="pct-progress">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); text-align:center;" id="progress-desc">
+            Mueve todos los discos a la torre derecha
+          </div>
+        </div>
+      </div>
+
+      <!-- TUTORIAL -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span class="panel-title" id="lbl-how">Cómo jugar</span>
+        </div>
+        <div class="panel-body" style="padding: 0.75rem 1.25rem;">
+          <div class="tutorial-step">
+            <div class="step-num">1</div>
+            <div class="step-text" id="t1">Mueve todos los discos de la torre <strong>izquierda</strong> a la <strong>derecha</strong>.</div>
+          </div>
+          <div class="tutorial-step">
+            <div class="step-num">2</div>
+            <div class="step-text" id="t2">Solo puedes mover el disco de <strong>arriba</strong> de cada torre.</div>
+          </div>
+          <div class="tutorial-step">
+            <div class="step-num">3</div>
+            <div class="step-text" id="t3">No puedes poner un disco <strong>más grande</strong> sobre uno pequeño.</div>
+          </div>
+          <div class="tutorial-step">
+            <div class="step-num">4</div>
+            <div class="step-text" id="t4">Mínimo de movimientos: <strong id="min-moves-hint">7</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOVE HISTORY -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span class="panel-title" id="lbl-history">Historial</span>
+          <button class="btn btn-ghost" style="font-size:11px; height:26px; padding: 0 8px;" onclick="clearHistory()" id="btn-clear">Limpiar</button>
+        </div>
+        <div class="panel-body" style="padding: 0.5rem 1.25rem;">
+          <div class="move-history" id="move-history">
+            <div style="font-size:12px; color:var(--text-muted); text-align:center; padding:0.5rem;" id="no-moves-yet">Sin movimientos aún</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span class="panel-title" id="lbl-leaders">Clasificación</span>
+          <span style="font-size:11px; color:var(--text-muted);" id="lbl-local">local</span>
+        </div>
+        <div class="panel-body" style="padding: 0.5rem 1.25rem;">
+          <div id="leaderboard-list">
+            <div style="font-size:12px; color:var(--text-muted); text-align:center; padding:0.5rem;" id="no-records">Sin récords aún. ¡Juega para registrarte!</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- WIN OVERLAY -->
+  <div class="win-overlay" id="win-overlay" style="display:none;">
+    <div class="win-card">
+      <span class="win-emoji" id="win-emoji">🎉</span>
+      <h2 class="win-title" id="win-title">¡Lo lograste!</h2>
+      <p class="win-subtitle" id="win-subtitle">Has completado la Torre de Hanói con 3 discos.</p>
+      <div class="stars-display" style="justify-content:center; font-size:28px;" id="win-stars">
+        ⭐⭐⭐
+      </div>
+      <div class="win-stats">
+        <div class="win-stat">
+          <div class="win-stat-label" id="wl-moves">Movimientos</div>
+          <div class="win-stat-value" id="wv-moves">7</div>
+        </div>
+        <div class="win-stat">
+          <div class="win-stat-label" id="wl-time">Tiempo</div>
+          <div class="win-stat-value" id="wv-time">0:42</div>
+        </div>
+        <div class="win-stat">
+          <div class="win-stat-label" id="wl-score">Puntuación</div>
+          <div class="win-stat-value" id="wv-score" style="color:var(--gold)">—</div>
+        </div>
+        <div class="win-stat">
+          <div class="win-stat-label" id="wl-eff">Eficiencia</div>
+          <div class="win-stat-value" id="wv-eff" style="color:var(--green)">100%</div>
+        </div>
+      </div>
+      <div class="win-actions">
+        <button class="btn btn-accent" onclick="resetGame(); closeWin();" id="btn-play-again">▶ <span id="lbl-again">Jugar de nuevo</span></button>
+        <button class="btn" onclick="increaseDifficulty(); closeWin();" id="btn-next-level">+ <span id="lbl-next">Siguiente nivel</span></button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================================================
+   TORRE DE HANÓI — Premium Edition
+   Completo, autónomo, sin dependencias externas
+   ================================================ */
+
+// ===== STATE =====
+let numDisks = 3;
+let towers = [[], [], []];
+let selectedTower = null;
+let moves = 0;
+let startTime = null;
+let timerInterval = null;
+let moveHistory = [];
+let undoStack = [];
+let isAutoSolving = false;
+let autoSolveInterval = null;
+let soundEnabled = true;
+let isDarkMode = true;
+let currentLang = 'es';
+let gameWon = false;
+let autoSolvePending = [];
+
+// ===== TRANSLATIONS =====
+const T = {
+  es: {
+    logo: 'Torre de Hanói',
+    discos: 'Discos', restart: 'Reiniciar', undo: 'Deshacer',
+    auto: 'Auto resolver', autoStop: 'Detener auto',
+    moves: 'Movimientos', time: 'Tiempo', eff: 'Eficiencia', score: 'Puntuación',
+    progress: 'Progreso', howTo: 'Cómo jugar', history: 'Historial', leaders: 'Clasificación',
+    clear: 'Limpiar', local: 'local',
+    t1: 'Mueve todos los discos de la torre <strong>izquierda</strong> a la <strong>derecha</strong>.',
+    t2: 'Solo puedes mover el disco de <strong>arriba</strong> de cada torre.',
+    t3: 'No puedes poner un disco <strong>más grande</strong> sobre uno pequeño.',
+    t4: 'Mínimo de movimientos: <strong id="min-moves-hint">7</strong>',
+    noMoves: 'Sin movimientos aún',
+    noRecords: 'Sin récords aún. ¡Juega para registrarte!',
+    winTitle: '¡Lo lograste!',
+    winSub: (n) => `Has completado la Torre de Hanói con ${n} disco${n>1?'s':''}.`,
+    again: 'Jugar de nuevo', next: 'Siguiente nivel',
+    towerNames: ['A', 'B', 'C'],
+    errInvalid: '¡No puedes colocar un disco más grande sobre uno más pequeño!',
+    errEmpty: '¡Esa torre está vacía!',
+    infoUndo: 'Movimiento deshecho',
+    infoAutoStart: 'Mostrando solución...',
+    infoAutoStop: 'Auto resolución detenida',
+    minMovs: 'mín:',
+    chrono: 'cronómetro',
+    moveDisks: 'Mueve todos los discos a la torre derecha',
+    diskProgress: (a, b) => `Disco ${a} / ${b}`,
+    clickHint: 'Clic para seleccionar torre · ',
+    keyHint: ' para mover con teclado',
+    from: 'de', to: 'a',
+    wlMoves: 'Movimientos', wlTime: 'Tiempo', wlScore: 'Puntuación', wlEff: 'Eficiencia'
+  },
+  en: {
+    logo: 'Tower of Hanoi',
+    discos: 'Disks', restart: 'Restart', undo: 'Undo',
+    auto: 'Auto solve', autoStop: 'Stop auto',
+    moves: 'Moves', time: 'Time', eff: 'Efficiency', score: 'Score',
+    progress: 'Progress', howTo: 'How to play', history: 'History', leaders: 'Leaderboard',
+    clear: 'Clear', local: 'local',
+    t1: 'Move all disks from the <strong>left</strong> tower to the <strong>right</strong> one.',
+    t2: 'You can only move the <strong>top</strong> disk of each tower.',
+    t3: 'You cannot place a <strong>larger</strong> disk on a smaller one.',
+    t4: 'Minimum moves: <strong id="min-moves-hint">7</strong>',
+    noMoves: 'No moves yet',
+    noRecords: 'No records yet. Play to set one!',
+    winTitle: 'You did it!',
+    winSub: (n) => `You completed the Tower of Hanoi with ${n} disk${n>1?'s':''}.`,
+    again: 'Play again', next: 'Next level',
+    towerNames: ['A', 'B', 'C'],
+    errInvalid: 'Cannot place a larger disk on a smaller one!',
+    errEmpty: 'That tower is empty!',
+    infoUndo: 'Move undone',
+    infoAutoStart: 'Showing solution...',
+    infoAutoStop: 'Auto solve stopped',
+    minMovs: 'min:',
+    chrono: 'timer',
+    moveDisks: 'Move all disks to the right tower',
+    diskProgress: (a, b) => `Disk ${a} / ${b}`,
+    clickHint: 'Click to select tower · ',
+    keyHint: ' to move with keyboard',
+    from: 'from', to: 'to',
+    wlMoves: 'Moves', wlTime: 'Time', wlScore: 'Score', wlEff: 'Efficiency'
+  }
+};
+let t = T.es;
+
+// ===== INIT =====
+function init() {
+  loadSettings();
+  buildDiskSelector();
+  initGame();
+  renderLeaderboard();
+  document.addEventListener('keydown', handleKeyboard);
+  updateLangUI();
+}
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('hanoi_settings') || '{}');
+    numDisks = s.numDisks || 3;
+    isDarkMode = s.isDarkMode !== undefined ? s.isDarkMode : true;
+    soundEnabled = s.soundEnabled !== undefined ? s.soundEnabled : true;
+    currentLang = s.lang || 'es';
+    t = T[currentLang];
+    if (!isDarkMode) document.body.classList.add('light-mode');
+    document.getElementById('theme-btn').textContent = isDarkMode ? '🌙' : '☀️';
+    document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+    document.getElementById('lang-btn').textContent = currentLang === 'es' ? 'EN' : 'ES';
+  } catch(e) {}
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem('hanoi_settings', JSON.stringify({ numDisks, isDarkMode, soundEnabled, lang: currentLang }));
+  } catch(e) {}
+}
+
+function initGame() {
+  towers = [[], [], []];
+  for (let i = numDisks; i >= 1; i--) towers[0].push(i);
+  moves = 0;
+  moveHistory = [];
+  undoStack = [];
+  selectedTower = null;
+  gameWon = false;
+  clearInterval(timerInterval);
+  startTime = null;
+  updateStats();
+  renderAll();
+  renderMoveHistory();
+  updateProgress();
+}
+
+// ===== BUILD UI =====
+function buildDiskSelector() {
+  const sel = document.getElementById('disk-selector');
+  sel.innerHTML = '';
+  for (let d = 3; d <= 8; d++) {
+    const b = document.createElement('button');
+    b.className = 'disk-btn' + (d === numDisks ? ' active' : '');
+    b.textContent = d;
+    b.onclick = () => setDisks(d);
+    b.setAttribute('aria-label', `${d} discos`);
+    sel.appendChild(b);
+  }
+}
+
+function setDisks(n) {
+  if (isAutoSolving) stopAutoSolve();
+  numDisks = n;
+  document.querySelectorAll('.disk-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 3 === n);
+  });
+  saveSettings();
+  initGame();
+}
+
+// ===== RENDER =====
+function renderAll() {
+  const container = document.getElementById('towers-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    container.appendChild(buildTower(i));
+  }
+}
+
+function buildTower(idx) {
+  const slot = document.createElement('div');
+  slot.className = 'tower-slot';
+  slot.setAttribute('role', 'button');
+  slot.setAttribute('aria-label', `Tower ${t.towerNames[idx]}`);
+  slot.setAttribute('tabindex', '0');
+
+  if (selectedTower === idx) slot.classList.add('selected');
+  else if (selectedTower !== null) {
+    const top = towers[selectedTower].length ? towers[selectedTower][towers[selectedTower].length - 1] : null;
+    const destTop = towers[idx].length ? towers[idx][towers[idx].length - 1] : null;
+    if (top && (!destTop || destTop > top)) slot.classList.add('valid-target');
+    else if (top && destTop && destTop < top) slot.classList.add('invalid-target');
+  }
+
+  slot.onclick = () => handleTowerClick(idx);
+
+  const label = document.createElement('div');
+  label.className = 'tower-label';
+  label.textContent = t.towerNames[idx];
+  slot.appendChild(label);
+
+  const disksDiv = document.createElement('div');
+  disksDiv.className = 'tower-disks';
+
+  const pole = document.createElement('div');
+  pole.className = 'tower-pole';
+  disksDiv.appendChild(pole);
+
+  const base = document.createElement('div');
+  base.className = 'tower-base';
+  disksDiv.appendChild(base);
+
+  const stack = towers[idx];
+  const maxWidth = 92;
+  const minWidth = 24;
+
+  [...stack].reverse().forEach((diskNum, revIdx) => {
+    const disk = document.createElement('div');
+    disk.className = `disk disk-${diskNum}`;
+    const pct = (diskNum / numDisks);
+    const w = minWidth + pct * (maxWidth - minWidth);
+    disk.style.width = w + '%';
+
+    if (revIdx === 0) {
+      disk.classList.add('top-disk');
+      if (selectedTower === idx) disk.classList.add('selected-disk');
+    }
+
+    disk.textContent = diskNum;
+    disk.setAttribute('aria-label', `Disk ${diskNum}`);
+    disksDiv.appendChild(disk);
+  });
+
+  slot.appendChild(disksDiv);
+  return slot;
+}
+
+// ===== GAME LOGIC =====
+function handleTowerClick(idx) {
+  if (gameWon || isAutoSolving) return;
+
+  if (selectedTower === null) {
+    if (towers[idx].length === 0) {
+      showToast(t.errEmpty, 'error');
+      return;
+    }
+    selectedTower = idx;
+    renderAll();
+    playSound('select');
+  } else {
+    if (selectedTower === idx) {
+      selectedTower = null;
+      renderAll();
+      return;
+    }
+    doMove(selectedTower, idx);
+  }
+}
+
+function doMove(from, to) {
+  const disk = towers[from][towers[from].length - 1];
+  const destTop = towers[to].length ? towers[to][towers[to].length - 1] : null;
+
+  if (destTop && destTop < disk) {
+    showToast(t.errInvalid, 'error');
+    shakeSelected();
+    selectedTower = null;
+    renderAll();
+    return;
+  }
+
+  // Save undo state
+  undoStack.push({ from, to, disk, towersSnapshot: towers.map(t => [...t]) });
+
+  towers[from].pop();
+  towers[to].push(disk);
+  moves++;
+  moveHistory.push({ from, to, disk, moveNum: moves });
+  selectedTower = null;
+
+  if (!startTime) startTimer();
+
+  renderAll();
+  updateStats();
+  renderMoveHistory();
+  updateProgress();
+  playSound('move');
+
+  if (checkWin()) {
+    handleWin();
+  }
+}
+
+function checkWin() {
+  return towers[2].length === numDisks;
+}
+
+function handleWin() {
+  gameWon = true;
+  clearInterval(timerInterval);
+  const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+  const minMoves = Math.pow(2, numDisks) - 1;
+  const eff = Math.round((minMoves / moves) * 100);
+  const score = calcScore(numDisks, moves, elapsed);
+
+  playSound('win');
+  spawnConfetti();
+  saveToLeaderboard(numDisks, moves, elapsed, score);
+
+  const stars = eff >= 100 ? 3 : eff >= 80 ? 2 : 1;
+  document.getElementById('win-emoji').textContent = stars === 3 ? '🏆' : stars === 2 ? '⭐' : '🎮';
+  document.getElementById('win-title').textContent = t.winTitle;
+  document.getElementById('win-subtitle').textContent = t.winSub(numDisks);
+  document.getElementById('win-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('wv-moves').textContent = moves;
+  document.getElementById('wv-time').textContent = formatTime(elapsed);
+  document.getElementById('wv-score').textContent = score;
+  document.getElementById('wv-eff').textContent = eff + '%';
+  document.getElementById('wl-moves').textContent = t.wlMoves;
+  document.getElementById('wl-time').textContent = t.wlTime;
+  document.getElementById('wl-score').textContent = t.wlScore;
+  document.getElementById('wl-eff').textContent = t.wlEff;
+  document.getElementById('win-overlay').style.display = 'flex';
+
+  renderLeaderboard();
+}
+
+function closeWin() {
+  document.getElementById('win-overlay').style.display = 'none';
+}
+
+function calcScore(disks, userMoves, time) {
+  const minMoves = Math.pow(2, disks) - 1;
+  const effBonus = Math.max(0, (minMoves / userMoves) * 1000);
+  const timeBonus = Math.max(0, 500 - time * 2);
+  const diskBonus = disks * 200;
+  return Math.round(effBonus + timeBonus + diskBonus);
+}
+
+// ===== UNDO =====
+function undoMove() {
+  if (undoStack.length === 0 || gameWon || isAutoSolving) return;
+  const prev = undoStack.pop();
+  towers = prev.towersSnapshot;
+  moves = Math.max(0, moves - 1);
+  moveHistory.pop();
+  selectedTower = null;
+  renderAll();
+  updateStats();
+  renderMoveHistory();
+  updateProgress();
+  showToast(t.infoUndo, 'info');
+  playSound('undo');
+}
+
+// ===== AUTO SOLVE =====
+function toggleAutoSolve() {
+  if (isAutoSolving) {
+    stopAutoSolve();
+  } else {
+    startAutoSolve();
+  }
+}
+
+function startAutoSolve() {
+  initGame();
+  isAutoSolving = true;
+  document.getElementById('lbl-auto').textContent = t.autoStop;
+  document.getElementById('btn-auto').classList.add('btn-danger');
+  showToast(t.infoAutoStart, 'info');
+
+  autoSolvePending = [];
+  hanoi(numDisks, 0, 2, 1, autoSolvePending);
+
+  let i = 0;
+  autoSolveInterval = setInterval(() => {
+    if (i >= autoSolvePending.length) {
+      stopAutoSolve();
+      return;
+    }
+    const [from, to] = autoSolvePending[i++];
+    doMoveAuto(from, to);
+  }, Math.max(300, 800 - numDisks * 50));
+}
+
+function hanoi(n, from, to, aux, steps) {
+  if (n === 0) return;
+  hanoi(n - 1, from, aux, to, steps);
+  steps.push([from, to]);
+  hanoi(n - 1, aux, to, from, steps);
+}
+
+function doMoveAuto(from, to) {
+  if (towers[from].length === 0) return;
+  const disk = towers[from][towers[from].length - 1];
+  towers[from].pop();
+  towers[to].push(disk);
+  moves++;
+  moveHistory.push({ from, to, disk, moveNum: moves });
+  if (!startTime) startTimer();
+  renderAll();
+  updateStats();
+  renderMoveHistory();
+  updateProgress();
+  playSound('move');
+  if (checkWin()) { handleWin(); stopAutoSolve(); }
+}
+
+function stopAutoSolve() {
+  clearInterval(autoSolveInterval);
+  isAutoSolving = false;
+  document.getElementById('lbl-auto').textContent = t.auto;
+  document.getElementById('btn-auto').classList.remove('btn-danger');
+  showToast(t.infoAutoStop, 'info');
+}
+
+// ===== TIMER =====
+function startTimer() {
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  document.getElementById('val-time').textContent = formatTime(elapsed);
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+
+// ===== STATS UPDATE =====
+function updateStats() {
+  const minMoves = Math.pow(2, numDisks) - 1;
+  document.getElementById('val-moves').textContent = moves;
+  document.getElementById('sub-moves').textContent = `${t.minMovs} ${minMoves}`;
+  document.getElementById('lbl-moves').textContent = t.moves;
+  document.getElementById('lbl-time').textContent = t.time;
+  document.getElementById('lbl-eff').textContent = t.eff;
+  document.getElementById('lbl-score').textContent = t.score;
+  document.getElementById('sub-time').textContent = t.chrono;
+
+  const eff = moves === 0 ? 100 : Math.min(100, Math.round((minMoves / moves) * 100));
+  document.getElementById('val-eff').textContent = eff + '%';
+  const fill = document.getElementById('eff-fill');
+  fill.style.width = eff + '%';
+  fill.style.background = eff >= 80 ? 'var(--green)' : eff >= 50 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('val-eff').className = 'stat-value' + (eff >= 80 ? ' good' : eff >= 50 ? ' gold' : ' bad');
+
+  const score = moves > 0 ? calcScore(numDisks, moves, startTime ? Math.floor((Date.now() - startTime) / 1000) : 0) : 0;
+  document.getElementById('val-score').textContent = score;
+
+  // Record
+  try {
+    const lb = JSON.parse(localStorage.getItem(`hanoi_lb_${numDisks}`) || '[]');
+    if (lb.length > 0) {
+      const best = lb[0].score;
+      document.getElementById('sub-score').textContent = `récord: ${best}`;
+    }
+  } catch(e) {}
+
+  document.getElementById('min-moves-hint').textContent = minMoves;
+}
+
+function updateProgress() {
+  const disksOnRight = towers[2].length;
+  const pct = Math.round((disksOnRight / numDisks) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('pct-progress').textContent = pct + '%';
+  document.getElementById('lbl-disk-progress').textContent = t.diskProgress(disksOnRight, numDisks);
+
+  const minMoves = Math.pow(2, numDisks) - 1;
+  const eff = moves === 0 ? 100 : Math.min(100, Math.round((minMoves / moves) * 100));
+  const stars = eff >= 100 ? 3 : eff >= 80 ? 2 : 1;
+  const starEls = document.querySelectorAll('.stars-display .star');
+  starEls.forEach((s, i) => {
+    s.className = 'star ' + (i < stars && disksOnRight > 0 ? 'earned' : 'empty');
+  });
+  document.getElementById('stars-count').textContent = `⭐ ${disksOnRight > 0 ? stars : 0}`;
+}
+
+// ===== MOVE HISTORY =====
+function renderMoveHistory() {
+  const el = document.getElementById('move-history');
+  if (moveHistory.length === 0) {
+    el.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:0.5rem;" id="no-moves-yet">${t.noMoves}</div>`;
+    return;
+  }
+  el.innerHTML = '';
+  const recent = moveHistory.slice(-20).reverse();
+  recent.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'move-item';
+    div.innerHTML = `
+      <span class="move-num">${m.moveNum}</span>
+      <span style="font-size:10px; padding:1px 5px; border-radius:3px; background:var(--bg-input); color:var(--text-secondary);">💿 ${m.disk}</span>
+      <span style="color:var(--text-muted);">${t.towerNames[m.from]}</span>
+      <span class="move-arrow">→</span>
+      <span style="color:var(--text-muted);">${t.towerNames[m.to]}</span>
+    `;
+    el.appendChild(div);
+  });
+}
+
+function clearHistory() {
+  moveHistory = [];
+  renderMoveHistory();
+}
+
+// ===== LEADERBOARD =====
+function saveToLeaderboard(disks, userMoves, time, score) {
+  try {
+    const key = `hanoi_lb_${disks}`;
+    const lb = JSON.parse(localStorage.getItem(key) || '[]');
+    lb.push({ score, moves: userMoves, time, date: new Date().toLocaleDateString() });
+    lb.sort((a, b) => b.score - a.score);
+    const top10 = lb.slice(0, 10);
+    localStorage.setItem(key, JSON.stringify(top10));
+  } catch(e) {}
+}
+
+function renderLeaderboard() {
+  const el = document.getElementById('leaderboard-list');
+  try {
+    const key = `hanoi_lb_${numDisks}`;
+    const lb = JSON.parse(localStorage.getItem(key) || '[]');
+    if (lb.length === 0) {
+      el.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:0.5rem;">${t.noRecords}</div>`;
+      return;
+    }
+    el.innerHTML = '';
+    lb.slice(0, 8).forEach((entry, i) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row';
+      const rankIcons = ['🥇','🥈','🥉'];
+      row.innerHTML = `
+        <span class="lb-rank ${i < 3 ? 'top' : ''}">${rankIcons[i] || i+1}</span>
+        <span class="lb-name">${entry.date}</span>
+        <span style="font-size:11px; color:var(--text-muted); margin-right:4px;">${formatTime(entry.time)}</span>
+        <span class="lb-score">${entry.score}</span>
+      `;
+      el.appendChild(row);
+    });
+  } catch(e) {
+    el.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:0.5rem;">${t.noRecords}</div>`;
+  }
+}
+
+// ===== KEYBOARD =====
+function handleKeyboard(e) {
+  if (gameWon || isAutoSolving) return;
+  if (e.key === '1') handleTowerClick(0);
+  else if (e.key === '2') handleTowerClick(1);
+  else if (e.key === '3') handleTowerClick(2);
+  else if (e.key === 'Escape') { selectedTower = null; renderAll(); }
+  else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undoMove(); }
+}
+
+// ===== SHAKE =====
+function shakeSelected() {
+  const slots = document.querySelectorAll('.tower-slot');
+  if (selectedTower !== null && slots[selectedTower]) {
+    const el = slots[selectedTower];
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = 'shake 0.4s ease';
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.classList.add('out'); setTimeout(() => toast.remove(), 300); }, 2500);
+}
+
+// ===== CONFETTI =====
+function spawnConfetti() {
+  const colors = ['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#3b82f6','#ec4899'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+      piece.style.animationDelay = (Math.random() * 0.5) + 's';
+      piece.style.width = piece.style.height = (6 + Math.random() * 8) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// ===== SOUND (Web Audio API) =====
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const configs = {
+      select: { freq: 520, type: 'sine', dur: 0.12, vol: 0.15 },
+      move: { freq: 660, type: 'sine', dur: 0.15, vol: 0.12 },
+      win: { freq: 880, type: 'triangle', dur: 0.6, vol: 0.2 },
+      error: { freq: 220, type: 'sawtooth', dur: 0.2, vol: 0.1 },
+      undo: { freq: 400, type: 'sine', dur: 0.12, vol: 0.1 }
+    };
+
+    const c = configs[type] || configs.move;
+    osc.frequency.setValueAtTime(c.freq, ctx.currentTime);
+    osc.type = c.type;
+    gain.gain.setValueAtTime(c.vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + c.dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + c.dur);
+
+    if (type === 'win') {
+      // Play a little victory jingle
+      setTimeout(() => { try { playNote(ctx, 880, 0.1); } catch(e){} }, 200);
+      setTimeout(() => { try { playNote(ctx, 1108, 0.1); } catch(e){} }, 350);
+      setTimeout(() => { try { playNote(ctx, 1320, 0.2); } catch(e){} }, 480);
+    }
+  } catch(e) {}
+}
+
+function playNote(ctx, freq, dur) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.frequency.value = freq; osc.type = 'triangle';
+  gain.gain.setValueAtTime(0.15, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  osc.start(ctx.currentTime); osc.stop(ctx.currentTime + dur);
+}
+
+// ===== THEME TOGGLE =====
+function toggleTheme() {
+  isDarkMode = !isDarkMode;
+  document.body.classList.toggle('light-mode', !isDarkMode);
+  document.getElementById('theme-btn').textContent = isDarkMode ? '🌙' : '☀️';
+  saveSettings();
+}
+
+// ===== SOUND TOGGLE =====
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+  saveSettings();
+}
+
+// ===== LANG TOGGLE =====
+function toggleLang() {
+  currentLang = currentLang === 'es' ? 'en' : 'es';
+  t = T[currentLang];
+  document.getElementById('lang-btn').textContent = currentLang === 'es' ? 'EN' : 'ES';
+  saveSettings();
+  updateLangUI();
+  updateStats();
+  renderMoveHistory();
+  renderLeaderboard();
+  updateProgress();
+}
+
+function updateLangUI() {
+  document.getElementById('logo-text').textContent = t.logo;
+  document.getElementById('lbl-disks').textContent = t.discos;
+  document.getElementById('lbl-restart').textContent = t.restart;
+  document.getElementById('lbl-undo').textContent = t.undo;
+  document.getElementById('lbl-auto').textContent = isAutoSolving ? t.autoStop : t.auto;
+  document.getElementById('lbl-progress').textContent = t.progress;
+  document.getElementById('lbl-how').textContent = t.howTo;
+  document.getElementById('lbl-history').textContent = t.history;
+  document.getElementById('lbl-leaders').textContent = t.leaders;
+  document.getElementById('btn-clear').textContent = t.clear;
+  document.getElementById('lbl-local').textContent = t.local;
+  document.getElementById('t1').innerHTML = t.t1;
+  document.getElementById('t2').innerHTML = t.t2;
+  document.getElementById('t3').innerHTML = t.t3;
+  document.getElementById('t4').innerHTML = t.t4;
+  document.getElementById('progress-desc').textContent = t.moveDisks;
+  document.getElementById('hint-click').textContent = t.clickHint;
+  document.getElementById('hint-key').textContent = t.keyHint;
+  document.getElementById('lbl-again').textContent = t.again;
+  document.getElementById('lbl-next').textContent = t.next;
+}
+
+// ===== HELPERS =====
+function resetGame() {
+  if (isAutoSolving) stopAutoSolve();
+  initGame();
+}
+
+function increaseDifficulty() {
+  if (numDisks < 8) setDisks(numDisks + 1);
+  else setDisks(3);
+}
+
+// Add shake keyframe
+const style = document.createElement('style');
+style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }`;
+document.head.appendChild(style);
+
+// ===== BOOT =====
+window.onload = init;
+</script>
+</body>
+</html>
